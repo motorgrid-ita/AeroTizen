@@ -1,0 +1,30 @@
+name: AeroTizen launcher PR test build
+on:
+  push:
+    branches:
+      - test/aiostreams-pr-build-20261229
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aerotizen-launcher-pr537-test
+          path: dist/launcher/
+          if-no-files-found: error
+          retention-days: 7
